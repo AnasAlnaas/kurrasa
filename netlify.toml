@@ -1,12 +1,25 @@
+# The site is the Kurrasa app's web build. Don't edit these files by hand:
+# they are produced by `npm run site` in the app repository (kurrasa-app),
+# which keeps privacy.html, robots.txt, sitemap.xml and this file.
 [build]
   publish = "."
-  # No build step: this is hand-written HTML/CSS/JS. `dist` is staged by
-  # publish.ps1 and committed, because Netlify runs no build command here.
-  #
-  # This key beats the publish directory set in the Netlify UI, so it has to be
-  # right: pointing it at "." would ship the build scripts and the .md files.
-  # publish.ps1 rewrites it to "." in the copy it stages, so that dragging the
-  # dist folder onto app.netlify.com/drop also behaves.
+
+# Pages with a parameter in the path share one shell each; the app reads the
+# rest of the address itself.
+[[redirects]]
+  from = "/play/*"
+  to = "/_shell/play.html"
+  status = 200
+
+[[redirects]]
+  from = "/exercise/*"
+  to = "/_shell/exercise.html"
+  status = 200
+
+[[redirects]]
+  from = "/lesson/*"
+  to = "/_shell/lesson.html"
+  status = 200
 
 # HTML must revalidate so a deploy is visible immediately.
 [[headers]]
@@ -19,22 +32,16 @@
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
 
-# Engines are versioned by content; safe to cache hard once filenames are hashed.
-# Until then keep this at an hour so edits land without a stale-cache surprise.
+# Scripts are named by their content hash, so they never change in place.
 [[headers]]
-  for = "/engines/*"
-  [headers.values]
-    Cache-Control = "public, max-age=3600"
-
-[[headers]]
-  for = "/data/*"
-  [headers.values]
-    Cache-Control = "public, max-age=3600"
-
-[[headers]]
-  for = "/assets/fonts/*"
+  for = "/_expo/static/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
 
 [[headers]]
   for = "/*"
